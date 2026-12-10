@@ -95,7 +95,7 @@ export const Text = registerView(
       updateInteraction(view, { explicit: value });
     },
     gestureRecognizers(view, propValue) {
-      updateInteraction(view, { hasGestures: propValue != null });
+      updateInteraction(view, { hasGestures: propValue != null && propValue.length > 0 });
       // super:
       viewPropsSetters.gestureRecognizers?.(view, propValue)
     },
