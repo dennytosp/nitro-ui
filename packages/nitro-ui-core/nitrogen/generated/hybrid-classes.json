@@ -15,16 +15,16 @@
         "language": "swift"
       }
     },
-    "Linking": {
+    "ApplicationLifecycle": {
       "android": {
         "implementation": {
-          "className": "HybridLinking"
+          "className": "HybridApplicationLifecycle"
         },
         "language": "kotlin"
       },
       "apple": {
         "implementation": {
-          "className": "HybridLinking"
+          "className": "HybridApplicationLifecycle"
         },
         "language": "swift"
       }
