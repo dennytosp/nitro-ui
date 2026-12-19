@@ -23,4 +23,10 @@ describe('Linking - invalid URLs', () => {
     expect(result).toBeInstanceOf(Promise)
     if (result instanceof Promise) expect(await rejectionOf(result)).toBeInstanceOf(Error)
   })
+
+  it('openURL rejects a file URL no app can be given', async () => {
+    const result = call(() => Linking.openURL('file:///nitro-ui-missing.txt'))
+    expect(result).toBeInstanceOf(Promise)
+    if (result instanceof Promise) expect(await rejectionOf(result)).toBeInstanceOf(Error)
+  })
 })

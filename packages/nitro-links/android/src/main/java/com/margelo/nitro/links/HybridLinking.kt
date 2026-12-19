@@ -51,6 +51,9 @@ class HybridLinking : HybridLinkingSpec() {
       } catch (error: ActivityNotFoundException) {
         val failure = IllegalArgumentException(message, error)
         Promise.rejected(failure)
+      } catch (error: RuntimeException) {
+        // Such as the FileUriExposedException a file:// URL causes, which would otherwise throw into JavaScript.
+        Promise.rejected(error)
       }
     }
   }
