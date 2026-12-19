@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
+import type { BundleError } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import { DevRuntime } from 'rolldown/experimental/runtime'
+import { bundle } from '../src/bundle'
 import { refreshPlugin } from '../src/refreshPlugin'
 import { SourceMaps } from '../src/sourceMaps'
 
@@ -112,6 +114,25 @@ test('reuses identical mappings and bounds old versions', async () => {
   expect((await maps.symbolicate(`Error\n    at app (${latest}:1:1)`)).source?.fileName).toBe('App.ts')
 })
 
+test('keeps the map of the bundle an app runs while hot updates replace older maps', async () => {
+  const maps = new SourceMaps('/app')
+  const map = {
+    version: 3, names: [], sources: ['/app/App.ts'], sourcesContent: ['throw new Error()'], mappings: 'AAAA',
+  }
+  const loaded = maps.add('throw new Error()', map)
+  maps.retain('ios', loaded)
+  const bundle = loaded.split('sourceURL=')[1]
+  const firstPatch = maps.add('// patch 0', map).split('sourceURL=')[1]
+  for (let i = 1; i < 300; i++) maps.add(`// patch ${i}`, map)
+  expect((await maps.symbolicate(`Error\n    at app (${bundle}:1:1)`)).source?.fileName).toBe('App.ts')
+  expect((await maps.symbolicate(`Error\n    at app (${firstPatch}:1:1)`)).source).toBeNull()
+
+  // Once the app loads another bundle, the first one ages out like any other map.
+  maps.retain('ios', maps.add('// next bundle', map))
+  for (let i = 0; i < 256; i++) maps.add(`// later patch ${i}`, map)
+  expect((await maps.symbolicate(`Error\n    at app (${bundle}:1:1)`)).source).toBeNull()
+})
+
 test('does not map generated code across an unmapped segment', async () => {
   const maps = new SourceMaps('/app')
   const script = maps.add('', {
@@ -148,6 +169,33 @@ test('shows compiler errors at their original source location', async () => {
     expect(result.message).not.toContain('\u001b')
   } finally {
     await engine.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test('points an unresolved import at its line in a file the React Compiler changed', async () => {
+  const directory = await mkdtemp(join(import.meta.dir, 'unresolved-import-'))
+  const file = join(directory, 'Counter.tsx')
+  await writeFile(file, [
+    "import { useState } from 'react'",
+    "const label = 'node:fs'",
+    "import { readFile } from 'node:fs'",
+    'export function Counter({ step }: { step: number }) {',
+    '  const [count, setCount] = useState(0)',
+    '  return <button onClick={() => setCount(count + step)}>{label + String(readFile)}</button>',
+    '}',
+  ].join('\n'))
+  const maps = new SourceMaps(directory)
+  try {
+    const build = bundle(file, undefined, { platform: 'ios' })
+    const error = await build.then(() => undefined, (error: BundleError) => error)
+    if (error === undefined) throw new Error('Expected the build to fail.')
+    // Without this the test would pass even if the compiler left the import where it was.
+    expect(error.errors?.[0]?.loc?.line).not.toBe(3)
+    const result = await maps.symbolicate(await maps.buildError(error))
+    expect(result.message).toContain("Could not resolve 'node:fs'")
+    expect(result.source).toMatchObject({ fileName: 'Counter.tsx', line: 3, column: 26 })
+  } finally {
     await rm(directory, { recursive: true, force: true })
   }
 })
