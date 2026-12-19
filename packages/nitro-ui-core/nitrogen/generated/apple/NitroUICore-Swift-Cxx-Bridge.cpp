@@ -7,7 +7,10 @@
 #include <NitroUICore/private/NitroUICore-Swift-Cxx-Umbrella.hpp>
 #include <NitroUICore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
-#include <NitroUICore/private/HybridLinkingSpecSwift.hpp>
+#include <NitroUICore/private/HybridApplicationLifecycleSpecSwift.hpp>
+
+#include <NitroUICore/private/ApplicationState-Swift.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <NitroUICore/private/HybridLoggerSpecSwift.hpp>
 #include <NitroUICore/private/HybridPerformanceSpecSwift.hpp>
 #include <NitroUICore/private/HybridPlatformSpecSwift.hpp>
@@ -42,14 +45,60 @@ namespace margelo::nitro::core::swift_bridge {
     });
   }
 
-  std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::core::HybridLinkingSpecSwift>(::NitroUICore::HybridLinkingSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__core__HybridApplicationLifecycleSpec_ create_std__shared_ptr_margelo__nitro__core__HybridApplicationLifecycleSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridApplicationLifecycleSpecSwift>(::NitroUICore::HybridApplicationLifecycleSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridLinkingSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridLinkingSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridApplicationLifecycleSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridApplicationLifecycleSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridApplicationLifecycleSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
+    try {
+      callback.callSync();
+      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure) {
+    return Callback_void::make([closure = std::move(closure)]() -> void {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void___NitroUICore__ApplicationState(const Callback_void___NitroUICore__ApplicationState& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::NitroUICore::ApplicationState>(param0));
+      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___NitroUICore__ApplicationState(const Callback_void___NitroUICore__ApplicationState& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUICore::ApplicationState>(param0));
+  }
+
+  void callAndForget_Callback_void___NitroUICore__ApplicationState(const Callback_void___NitroUICore__ApplicationState& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUICore::ApplicationState>(param0));
+  }
+
+  Callback_void___NitroUICore__ApplicationState create_Callback_void___NitroUICore__ApplicationState(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___NitroUICore__ApplicationState::make([closure = std::move(closure)](::NitroUICore::ApplicationState param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_(void* NON_NULL pointer) {
@@ -90,23 +139,5 @@ namespace margelo::nitro::core::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridTimersSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridTimersSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
-  }
-
-  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
-    try {
-      callback.callSync();
-      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withValue();
-    } catch (...) {
-      return Result<void, margelo::nitro::core::swift_bridge::ResultTag>::withError(std::current_exception());
-    }
-  }
-
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure) {
-    return Callback_void::make([closure = std::move(closure)]() -> void {
-      auto __result = closure();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    });
   }
 } // namespace margelo::nitro::core::swift_bridge
