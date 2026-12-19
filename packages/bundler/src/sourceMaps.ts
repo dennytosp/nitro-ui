@@ -56,6 +56,14 @@ function importPosition(source: string, specifier: string) {
   return undefined
 }
 
+type FramePaths = { relative: (from: string, to: string) => string; sep: string }
+const hostPaths: FramePaths = { relative: relative, sep: sep }
+
+/** A frame's file relative to the app root, with forward slashes on every host so Windows frames match the checks below. */
+export function framePath(root: string, file: string, paths: FramePaths = hostPaths) {
+  return paths.relative(root, file).split(paths.sep).join('/')
+}
+
 export class SourceMaps {
   private maps = new Map<string, SourceMap | Location>()
 
@@ -123,8 +131,7 @@ export class SourceMaps {
       if (Number(line) < 1 || Number(column) < 1) return frame
       const original = this.original(url, Number(line), Number(column))
       if (original == null) return frame
-      // Forward slashes on every host, so Windows frames read the same and match the checks below.
-      const file = relative(this.root, original.file).split(sep).join('/')
+      const file = framePath(this.root, original.file)
       const editorFile = `${original.file}:${original.line}:${original.column}`
       const editorLocation = createHash('sha256').update(editorFile).digest('hex')
       this.editorLocations.delete(editorLocation)
